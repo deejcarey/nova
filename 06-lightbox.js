@@ -1,4 +1,4 @@
-/* 06-lightbox.js — v3, 2026-11-22 — new "–" (en dash) caption flag hides an image from the page entirely. Search for 'VERSION v3' to confirm. */
+/* 06-lightbox.js — v4, 2026-11-22 — "–" (en dash) now does everything "-" does (no lightbox, no border) AND hides the image. Search for 'VERSION v4' to confirm. */
 /* ==========================================================================
    06-lightbox.js — Super's "lightbox with navigation" snippet, forked
    Based on https://sites.super.so/snippets/lightbox-with-navigation.js
@@ -23,9 +23,10 @@
        -nl    no lightbox only (still gets a border)
        -nb    no border only (still opens in the lightbox) — charts
               like the A-Frame and flywheel, where a box fights the art
-       –      (EN dash, Mac: Option + hyphen) HIDE the image: it is not
-              rendered on the page and never enters the lightbox. Delete
-              the en dash to bring the image back. VERSION v3
+       –      (EN dash, Mac: Option + hyphen) everything "-" does — no
+              lightbox AND no border — plus HIDE the image: it is not
+              rendered on any page. Delete the en dash to bring the image
+              back. VERSION v3, extended in VERSION v4
    Combine with a space: "-nl -nb" is the same as "-".
    A caption made only of flags is hidden, so nothing shows on the
    page. A caption with real text in it is left alone and displayed.
@@ -54,7 +55,7 @@
   const FLAG_ALL = '-';              // no lightbox AND no border
   const FLAG_NO_LIGHTBOX = '-nl';    // no lightbox only
   const FLAG_NO_BORDER = '-nb';      // no border only
-  const FLAG_HIDE = '\u2013';        // VERSION v3: en dash "–" = hide the image entirely
+  const FLAG_HIDE = '\u2013';        // VERSION v4: en dash "–" = "-" (no lightbox, no border) + hide
   const FLAG_SRC = ['-ui', 'div-'];  // filename fragments treated as FLAG_ALL
 
   const FLAGS = [FLAG_ALL, FLAG_NO_LIGHTBOX, FLAG_NO_BORDER, FLAG_HIDE];
@@ -91,7 +92,7 @@
           if (t === FLAG_ALL) out.noLightbox = out.noBorder = true;
           if (t === FLAG_NO_LIGHTBOX) out.noLightbox = true;
           if (t === FLAG_NO_BORDER) out.noBorder = true;
-          if (t === FLAG_HIDE) out.hide = out.noLightbox = true;   // VERSION v3
+          if (t === FLAG_HIDE) out.hide = out.noLightbox = out.noBorder = true;   // VERSION v4
         });
       }
     }
