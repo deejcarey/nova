@@ -1,4 +1,4 @@
-/* 06-lightbox.js — v2, 2026-11-15 — caption width matches the image, so its left-aligned text starts at the image's edge. Search for 'VERSION v2' to confirm. */
+/* 06-lightbox.js — v3, 2026-11-22 — new "–" (en dash) caption flag hides an image from the page entirely. Search for 'VERSION v3' to confirm. */
 /* ==========================================================================
    06-lightbox.js — Super's "lightbox with navigation" snippet, forked
    Based on https://sites.super.so/snippets/lightbox-with-navigation.js
@@ -15,6 +15,7 @@
    a data attribute:
        data-nova-nolightbox   — skipped by the gallery
        data-nova-noborder     — image border suppressed (see 02-design.css)
+       data-nova-hidden       — image not rendered at all (VERSION v3)
    That way one flag syntax drives both behaviors.
 
    FLAG SYNTAX — put these in the image's CAPTION in Notion:
@@ -22,6 +23,9 @@
        -nl    no lightbox only (still gets a border)
        -nb    no border only (still opens in the lightbox) — charts
               like the A-Frame and flywheel, where a box fights the art
+       –      (EN dash, Mac: Option + hyphen) HIDE the image: it is not
+              rendered on the page and never enters the lightbox. Delete
+              the en dash to bring the image back. VERSION v3
    Combine with a space: "-nl -nb" is the same as "-".
    A caption made only of flags is hidden, so nothing shows on the
    page. A caption with real text in it is left alone and displayed.
@@ -50,9 +54,10 @@
   const FLAG_ALL = '-';              // no lightbox AND no border
   const FLAG_NO_LIGHTBOX = '-nl';    // no lightbox only
   const FLAG_NO_BORDER = '-nb';      // no border only
+  const FLAG_HIDE = '\u2013';        // VERSION v3: en dash "–" = hide the image entirely
   const FLAG_SRC = ['-ui', 'div-'];  // filename fragments treated as FLAG_ALL
 
-  const FLAGS = [FLAG_ALL, FLAG_NO_LIGHTBOX, FLAG_NO_BORDER];
+  const FLAGS = [FLAG_ALL, FLAG_NO_LIGHTBOX, FLAG_NO_BORDER, FLAG_HIDE];
 
   function boxFor(img) {
     return img.closest('.notion-image') || img.closest('figure');
@@ -65,7 +70,7 @@
 
   // Reads an image's flags from its caption, filename and size.
   function flagsFor(img) {
-    const out = { noLightbox: false, noBorder: false, flagCaption: null };
+    const out = { noLightbox: false, noBorder: false, hide: false, flagCaption: null };
     const src = (img.currentSrc || img.src || '').toLowerCase();
 
     if (FLAG_SRC.some(f => src.includes(f))) {
@@ -86,6 +91,7 @@
           if (t === FLAG_ALL) out.noLightbox = out.noBorder = true;
           if (t === FLAG_NO_LIGHTBOX) out.noLightbox = true;
           if (t === FLAG_NO_BORDER) out.noBorder = true;
+          if (t === FLAG_HIDE) out.hide = out.noLightbox = true;   // VERSION v3
         });
       }
     }
@@ -114,6 +120,10 @@
       if (box) {
         box.toggleAttribute('data-nova-nolightbox', f.noLightbox);
         box.toggleAttribute('data-nova-noborder', f.noBorder);
+        // VERSION v3: hide the whole image block. Inline, like the flag-caption
+        // hiding below, so this ships in one file with no CSS change.
+        box.toggleAttribute('data-nova-hidden', f.hide);
+        box.style.display = f.hide ? 'none' : '';
       }
       if (f.flagCaption) f.flagCaption.style.display = 'none';
     });
