@@ -1,4 +1,4 @@
-/* 01-layout.css — v13, 2026-12-12 — dropdown nav headers (Purpose) sized like the other nav pills; chevron size. Built on v11 (v12 breadcrumb NOT included). Search for 'VERSION v13' to confirm. */
+/* 01-layout.css — v14, 2026-12-12 — phone hero rules no longer catch card rows with a nested H1 (homepage pillar cards). Search for 'VERSION v14' to confirm. */
 /* ==========================================================================
    01-layout.css — spacing, sizing & positioning only
    No color, no transparency, no blur — those live in 02-design.css.
@@ -788,7 +788,26 @@ main.super-content {
    whatever width its proportions give it, which shrank the avatar and
    left it hugging the left edge.
 
-   SCOPE: :has(h1.notion-heading) matches only a column row that
+   VERSION v14 — 2026-12-12: SCOPE TIGHTENED. The old test,
+   :has(h1.notion-heading), matched ANY row with an H1 anywhere inside
+   it — including the homepage pillar cards, whose big "S" / "O" / "U" /
+   "L" letters are H1s nested in a callout. On phones that row got the
+   hero treatment: no space above the row, and every icon image inside
+   the cards lost its margin, so icons sat flush under the intro text
+   and under each divider.
+     MEASURED at 375px, homepage:  intro -> cards  0 -> 13px
+                                   text  -> icon   0 -> 16px  (x4)
+                                   divider -> icon 0 -> 16px  (x8)
+   Those now match desktop. A hero row is now a PAGE-LEVEL row with an
+   H1 sitting directly in one of its columns. The testimonial rows
+   (H1 directly in a column, but inside a callout) are not heroes and
+   keep their 16px under the avatar.
+   The :where() wrapper keeps the selector exactly as strong as the old
+   one, so it doesn't start beating the spacing rules in 03 (checked:
+   /about hero image -> hero row stays 16px).
+   Swept 11 pages at 375px: only the gaps listed above changed.
+
+   SCOPE (before v14): :has(h1.notion-heading) matches only a column row that
    CONTAINS a top-level heading — true of the hero rows on the homepage
    and About, false for the Approach and Process rows, whose graphics
    keep their full size.
@@ -808,18 +827,18 @@ main.super-content {
 
   /* Collapse the three stacked sources of padding Super puts here:
      the column's own 12px, the image block's margin, and the row gap. */
-  .notion-column-list:has(h1.notion-heading) {
+  :where(.notion-root > .notion-column-list):has(> .notion-column > h1.notion-heading) {
     margin-top: var(--nova-mobile-hero-space-above) !important;
     padding-top: 0 !important;
     row-gap: var(--nova-mobile-hero-space-below) !important;
   }
 
-  .notion-column-list:has(h1.notion-heading) .notion-column {
+  :where(.notion-root > .notion-column-list):has(> .notion-column > h1.notion-heading) .notion-column {
     padding-top: 0 !important;
     padding-bottom: 0 !important;
   }
 
-  .notion-column-list:has(h1.notion-heading) .notion-image {
+  :where(.notion-root > .notion-column-list):has(> .notion-column > h1.notion-heading) .notion-image {
     display: flex !important;
     justify-content: center !important;
     width: 100% !important;
@@ -837,18 +856,18 @@ main.super-content {
      the size you give an image in Notion is the size it renders. That
      also means no exclusions are needed for other images on the page
      — this rule can only ever remove a constraint, never impose one. */
-  .notion-column-list:has(h1.notion-heading) .notion-image img {
+  :where(.notion-root > .notion-column-list):has(> .notion-column > h1.notion-heading) .notion-image img {
     max-height: none !important;
     height: auto !important;
   }
 
   /* The column shrinks with the image instead of holding open space. */
-  .notion-column-list:has(h1.notion-heading) .notion-column:has(.notion-image) {
+  :where(.notion-root > .notion-column-list):has(> .notion-column > h1.notion-heading) .notion-column:has(.notion-image) {
     min-height: 0 !important;
   }
 
   /* No top margin on the headline on top of the row gap above it. */
-  .notion-column-list:has(h1.notion-heading) h1.notion-heading {
+  :where(.notion-root > .notion-column-list):has(> .notion-column > h1.notion-heading) h1.notion-heading {
     margin-top: 0 !important;
   }
 }
@@ -1285,8 +1304,8 @@ main.super-content {
     --nova-mobile-box-column-gap: 16px;
   }
 
-  .notion-column-list:not(:has(h1.notion-heading)):has(> .notion-column + .notion-column > :is(.notion-image, .notion-callout, .notion-collection):first-child),
-  .notion-column-list:not(:has(h1.notion-heading)):has(> .notion-column:not(:last-child) > :is(.notion-image, .notion-callout, .notion-collection):last-child) {
+  .notion-column-list:not(:has(> :where(.notion-column) > h1.notion-heading)):has(> .notion-column + .notion-column > :is(.notion-image, .notion-callout, .notion-collection):first-child),
+  .notion-column-list:not(:has(> :where(.notion-column) > h1.notion-heading)):has(> .notion-column:not(:last-child) > :is(.notion-image, .notion-callout, .notion-collection):last-child) {
     row-gap: var(--nova-mobile-box-column-gap) !important;
   }
 }
