@@ -1,4 +1,4 @@
-/* 01-layout.css — v11, 2026-11-17 — galleries: Super's 16px/4px padding removed. Search for 'VERSION v11' to confirm. */
+/* 01-layout.css — v13, 2026-12-12 — dropdown nav headers (Purpose) sized like the other nav pills; chevron size. Built on v11 (v12 breadcrumb NOT included). Search for 'VERSION v13' to confirm. */
 /* ==========================================================================
    01-layout.css — spacing, sizing & positioning only
    No color, no transparency, no blur — those live in 02-design.css.
@@ -30,6 +30,40 @@
 
 .super-navbar__menu {
   min-height: var(--nova-nav-height) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Dropdown nav headers (Purpose) — same pill size as the other links
+   VERSION v13 — 2026-12-12
+
+   Super gives a dropdown header its own class (.super-navbar__list)
+   with stock sizing: full navbar height and square-ish corners, so it
+   could never carry the same pill as Work/Art/About.
+
+   MEASURED at 1440px before this rule:
+     Work / Art / About   38px tall, padding 8px 12px, radius 50px
+     Purpose              92px tall, padding 16px 12px, radius 8px
+   After: Purpose 38px tall, padding 8px 12px, radius 50px, same row.
+
+   The chevron after the word is drawn in 02-design.css; only its size
+   and the gap to the text live here.
+   -------------------------------------------------------------------------- */
+:root {
+  --nova-nav-chevron-size: 14px;  /* chevron width & height */
+  --nova-nav-chevron-gap: 4px;    /* space between "Purpose" and chevron */
+}
+
+.super-navbar__item-list .super-navbar__list {
+  height: auto !important;
+  padding: 8px 12px !important;
+  border-radius: 50px !important;
+  gap: var(--nova-nav-chevron-gap) !important;
+}
+
+.super-navbar__item-list .super-navbar__list::after {
+  width: var(--nova-nav-chevron-size);
+  height: var(--nova-nav-chevron-size);
+  flex-shrink: 0;
 }
 
 /* --------------------------------------------------------------------------
