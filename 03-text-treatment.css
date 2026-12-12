@@ -1,4 +1,4 @@
-/* 03-text-treatment.css — v4, 2026-12-11 — paragraph breaks scale with text size: 0.8 x the text's own size, text through bold H1. Search for 'VERSION v4' to confirm. */
+/* 03-text-treatment.css — v5, 2026-12-12 — dropdown nav headers (Purpose) bold like the other nav links. Search for 'VERSION v5' to confirm. */
 /* ==========================================================================
    03-text-treatment.css — typography
    ========================================================================== */
@@ -202,8 +202,13 @@ h4.notion-heading * {
 /* --------------------------------------------------------------------------
    Navbar links & CTA button — bold
    Stock sets these to font-weight: 100, quite thin.
+
+   VERSION v5 — 2026-12-12: added .super-navbar__list, the header of a
+   dropdown (Purpose). Super gives it a different class from plain links,
+   so it was missed and rendered at 400 while Work/Art/About were 700.
    -------------------------------------------------------------------------- */
 .super-navbar__item-list .super-navbar__item,
+.super-navbar__item-list .super-navbar__list,
 .super-navbar__actions .super-navbar__cta {
   font-weight: 700 !important;
 }
