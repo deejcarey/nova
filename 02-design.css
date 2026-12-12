@@ -1,4 +1,4 @@
-/* 02-design.css — v5, 2026-11-15 — lightbox caption left-aligned to the image's edge; extra caption rules removed. Search for 'VERSION v5' to confirm. */
+/* 02-design.css — v6, 2026-12-12 — dropdown nav (Purpose): matching pill, chevron that flips when open, more opaque panel with 1px outline, drops down from the top. Search for 'VERSION v6' to confirm. */
 /* ==========================================================================
    02-design.css — color, transparency & visual surface treatment only
    No positioning or sizing here — that's 01-layout.css. Load this
@@ -909,6 +909,109 @@ html:has(.super-navbar__menu) .super-navbar {
   color: var(--navbar-text-color) !important;
   background: color-mix(in srgb, var(--color-text-default) var(--nova-nav-active-bg), transparent) !important;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text-default) var(--nova-nav-active-border), transparent) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Dropdown nav (Purpose) — header pill, chevron, panel, animation
+   VERSION v6 — 2026-12-12
+
+   Super renders a dropdown header as .super-navbar__list (a Radix
+   trigger), not .super-navbar__item, so none of the link rules above
+   reached it. Sizing is in 01-layout.css, weight in 03.
+
+   1. HEADER — same text color, hover pill and edge as Work/Art/About.
+      Radix sets data-state="open" on it while the panel is showing,
+      so the pill holds for as long as the panel is open. Same inset
+      box-shadow approach as the hover rule above; the 1px transparent
+      border matches the one Super gives plain links, so all four are
+      the same size.
+
+   2. CHEVRON — Lucide's chevron-down (the same icon Super uses in the
+      mobile menu), drawn as a mask so it takes the text color in both
+      themes. Rotates 180deg to point up while open.
+
+   3. PANEL — stock background is --navbar-background-color, ~15%
+      opaque, so the page showed straight through. Now the page
+      background at --nova-subnav-bg, blurred, with a 1px edge of the
+      text color at --nova-subnav-border.
+
+      MEASURED, dark: stock rgba(17,17,17,.15) -> rgba(1,1,1,.88)
+
+   4. MOTION — stock slides the content in from the right (Super's
+      enterFromRight, 200px) and fades the frame. Both replaced with a
+      short drop from above on open, and the reverse on close. Uses the
+      `translate` property, not `transform`: Radix positions the panel
+      under its trigger with an inline transform, and animating
+      transform would wipe that out.
+
+      MEASURED: opens 10px above -> 0 over .22s, closes 0 -> 10px above,
+      element removed once the close finishes.
+   -------------------------------------------------------------------------- */
+:root {
+  --nova-subnav-bg: 88%;       /* panel opacity (stock ~15%) */
+  --nova-subnav-border: 18%;   /* panel outline strength */
+  --nova-subnav-blur: 24px;    /* blur behind the panel */
+  --nova-subnav-drop: 10px;    /* how far it drops from */
+  --nova-subnav-speed: .22s;   /* open/close and chevron flip */
+}
+
+/* 1 — header */
+.super-navbar__item-list .super-navbar__list {
+  border: 1px solid transparent !important;
+  color: color-mix(in srgb, var(--navbar-text-color) var(--nova-navbar-item-dim), transparent) !important;
+  transition: background 200ms ease-in-out, box-shadow 200ms ease-in-out, color 200ms ease-in-out, opacity 200ms ease-in-out !important;
+}
+
+.super-navbar__item-list .super-navbar__list:hover,
+.super-navbar__item-list .super-navbar__list[data-state="open"] {
+  opacity: 1;
+  color: var(--navbar-text-color) !important;
+  background: color-mix(in srgb, var(--color-text-default) var(--nova-nav-hover-bg), transparent) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text-default) var(--nova-nav-hover-border), transparent) !important;
+}
+
+/* 2 — chevron */
+.super-navbar__item-list .super-navbar__list::after {
+  content: "";
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform var(--nova-subnav-speed) ease;
+}
+
+.super-navbar__item-list .super-navbar__list[data-state="open"]::after {
+  transform: rotate(180deg);
+}
+
+/* 3 — panel */
+.super-navbar__list-content {
+  background: color-mix(in srgb, var(--color-bg-default) var(--nova-subnav-bg), transparent) !important;
+  backdrop-filter: blur(var(--nova-subnav-blur));
+  -webkit-backdrop-filter: blur(var(--nova-subnav-blur));
+  border: 1px solid color-mix(in srgb, var(--color-text-default) var(--nova-subnav-border), transparent) !important;
+}
+
+/* 4 — motion */
+.super-navbar__list-content[data-motion] {
+  animation: none !important;
+}
+
+.super-navbar__viewport[data-state="open"] {
+  animation: nova-subnav-down var(--nova-subnav-speed) ease-out !important;
+}
+
+.super-navbar__viewport[data-state="closed"] {
+  animation: nova-subnav-up var(--nova-subnav-speed) ease-in forwards !important;
+}
+
+@keyframes nova-subnav-down {
+  from { opacity: 0; translate: 0 calc(-1 * var(--nova-subnav-drop)); }
+  to   { opacity: 1; translate: 0 0; }
+}
+
+@keyframes nova-subnav-up {
+  from { opacity: 1; translate: 0 0; }
+  to   { opacity: 0; translate: 0 calc(-1 * var(--nova-subnav-drop)); }
 }
 
 /* --------------------------------------------------------------------------
