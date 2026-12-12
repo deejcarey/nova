@@ -1,4 +1,4 @@
-/* 03-text-treatment.css — v3, 2026-11-17 — callouts: content starts at the top padding, like every other container. Search for 'VERSION v3' to confirm. */
+/* 03-text-treatment.css — v4, 2026-12-11 — paragraph breaks scale with text size: 0.8 x the text's own size, text through bold H1. Search for 'VERSION v4' to confirm. */
 /* ==========================================================================
    03-text-treatment.css — typography
    ========================================================================== */
@@ -601,6 +601,89 @@ h3.notion-heading:has(strong) * {
 .notion-image + .notion-heading__anchor + h4.notion-heading + .notion-text,
 .notion-image + h4.notion-heading + .notion-text {
   margin-top: var(--nova-heading-to-text) !important;
+}
+
+/* ---------------------------------------------------------------------------
+   PARAGRAPH BREAK — one rule for every text size
+   VERSION v4 — 2026-12-11
+
+   A "return" between two blocks of the SAME level (text after text, H4
+   after H4 ... bold H1 after bold H1) adds the same proportion of space at
+   every size: 0.8 x that text's own size, on top of its normal line
+   spacing. Body copy already worked this way (12.8px = 0.8 x 16px), so
+   body copy and H4 don't move. Everything bigger now scales up with it.
+
+   MEASURED at 1280px before (gap between the two blocks / space left
+   between the last line and the next):
+     text, H4 16px   12.8px / 26px          unchanged
+     H3   20px       12.8px / 25px    ->    16px
+     H2   24px       12px   / 20px    ->    19px
+     H1   30px       12px   / 20px    ->    24px
+     H3 bold 38px    12px   / 14px    ->    30px
+     H2 bold 51px    12px   / 14px    ->    41px
+     H1 bold 77px    12px   / -4px    ->    61px   (lines were overlapping)
+   On phones the bold sizes shrink, and the gaps shrink with them.
+
+   Before, a display heading (H1, H2, bold H3) after another display
+   heading took the "heading -> text" gap (12px) whatever its size.
+
+   BOLD H1 IS THE ODD ONE: Horizon sizes the <strong> inside it, not the
+   heading (00-base-theme.css, section 15), so "em" on the heading would
+   mean 30px, not 77px. Its gap uses --nova-h1-bold-size, which mirrors
+   that clamp. Change one, change both.
+
+   Mixed levels (heading -> text, text -> heading) keep the rhythm rules
+   above. Same level, any container: page, column, callout, toggle.
+--------------------------------------------------------------------------- */
+:root {
+  --nova-para-gap: .8;                              /* x the text's own size */
+  --nova-h1-bold-size: clamp(2.6rem, 6vw, 5rem);    /* mirrors 00, section 15 */
+}
+
+.notion-root.notion-root > h4.notion-heading + h4.notion-heading,
+.notion-root.notion-root > h4.notion-heading + .notion-heading__anchor + h4.notion-heading,
+.notion-column.notion-column > h4.notion-heading + h4.notion-heading,
+.notion-column.notion-column > h4.notion-heading + .notion-heading__anchor + h4.notion-heading,
+.notion-callout__content.notion-callout__content > h4.notion-heading + h4.notion-heading,
+.notion-callout__content.notion-callout__content > h4.notion-heading + .notion-heading__anchor + h4.notion-heading,
+.notion-toggle__content.notion-toggle__content > h4.notion-heading + h4.notion-heading,
+.notion-toggle__content.notion-toggle__content > h4.notion-heading + .notion-heading__anchor + h4.notion-heading,
+.notion-root.notion-root > h3.notion-heading + h3.notion-heading,
+.notion-root.notion-root > h3.notion-heading + .notion-heading__anchor + h3.notion-heading,
+.notion-column.notion-column > h3.notion-heading + h3.notion-heading,
+.notion-column.notion-column > h3.notion-heading + .notion-heading__anchor + h3.notion-heading,
+.notion-callout__content.notion-callout__content > h3.notion-heading + h3.notion-heading,
+.notion-callout__content.notion-callout__content > h3.notion-heading + .notion-heading__anchor + h3.notion-heading,
+.notion-toggle__content.notion-toggle__content > h3.notion-heading + h3.notion-heading,
+.notion-toggle__content.notion-toggle__content > h3.notion-heading + .notion-heading__anchor + h3.notion-heading,
+.notion-root.notion-root > h2.notion-heading + h2.notion-heading,
+.notion-root.notion-root > h2.notion-heading + .notion-heading__anchor + h2.notion-heading,
+.notion-column.notion-column > h2.notion-heading + h2.notion-heading,
+.notion-column.notion-column > h2.notion-heading + .notion-heading__anchor + h2.notion-heading,
+.notion-callout__content.notion-callout__content > h2.notion-heading + h2.notion-heading,
+.notion-callout__content.notion-callout__content > h2.notion-heading + .notion-heading__anchor + h2.notion-heading,
+.notion-toggle__content.notion-toggle__content > h2.notion-heading + h2.notion-heading,
+.notion-toggle__content.notion-toggle__content > h2.notion-heading + .notion-heading__anchor + h2.notion-heading,
+.notion-root.notion-root > h1.notion-heading + h1.notion-heading,
+.notion-root.notion-root > h1.notion-heading + .notion-heading__anchor + h1.notion-heading,
+.notion-column.notion-column > h1.notion-heading + h1.notion-heading,
+.notion-column.notion-column > h1.notion-heading + .notion-heading__anchor + h1.notion-heading,
+.notion-callout__content.notion-callout__content > h1.notion-heading + h1.notion-heading,
+.notion-callout__content.notion-callout__content > h1.notion-heading + .notion-heading__anchor + h1.notion-heading,
+.notion-toggle__content.notion-toggle__content > h1.notion-heading + h1.notion-heading,
+.notion-toggle__content.notion-toggle__content > h1.notion-heading + .notion-heading__anchor + h1.notion-heading {
+  margin-top: calc(var(--nova-para-gap) * 1em) !important;
+}
+
+.notion-root.notion-root > h1.notion-heading + h1.notion-heading:has(strong),
+.notion-root.notion-root > h1.notion-heading + .notion-heading__anchor + h1.notion-heading:has(strong),
+.notion-column.notion-column > h1.notion-heading + h1.notion-heading:has(strong),
+.notion-column.notion-column > h1.notion-heading + .notion-heading__anchor + h1.notion-heading:has(strong),
+.notion-callout__content.notion-callout__content > h1.notion-heading + h1.notion-heading:has(strong),
+.notion-callout__content.notion-callout__content > h1.notion-heading + .notion-heading__anchor + h1.notion-heading:has(strong),
+.notion-toggle__content.notion-toggle__content > h1.notion-heading + h1.notion-heading:has(strong),
+.notion-toggle__content.notion-toggle__content > h1.notion-heading + .notion-heading__anchor + h1.notion-heading:has(strong) {
+  margin-top: calc(var(--nova-para-gap) * var(--nova-h1-bold-size)) !important;
 }
 
 /* 5 — nothing pushes away from the top edge of its container (last = wins) */
