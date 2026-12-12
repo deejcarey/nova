@@ -26,6 +26,17 @@
    level deep. This adds .active to any item whose href is the current
    path OR a parent segment of it — the same class the CSS already
    styles, so no new styling is needed.
+
+   v5 (2026-12-12): dropdowns. The dropdown header (Purpose) has no
+   link of its own, so v4 never marked it, and its pages live under
+   /about/ — so v4 lit up About on WHAT, HOW and WHY instead.
+   Now the closest match wins: the item whose link is the LONGEST
+   match for the current path is the only one marked. If that link
+   belongs to a dropdown, its header is marked instead. The dropdown's
+   links come from Super's own navbar settings in the page, so new
+   pages added to the dropdown in Super are picked up with no edit
+   here. If those settings can't be read, it falls back to v4.
+   Search for 'VERSION v5' to confirm.
    ========================================================================== */
 (function () {
   // How far (in px) the page must scroll before the navbar fades in.
@@ -119,6 +130,79 @@
     }
   }
 
+  /* VERSION v5 — dropdown links, read once from Super's navbar
+     settings embedded in the page. Returns [{label, links}] or null.
+     Cached after the first successful read: the navbar is the same on
+     every page. */
+  var navLists = null;
+
+  function readNavLists() {
+    if (navLists) return navLists;
+    try {
+      var scripts = document.scripts, src = null;
+      for (var i = 0; i < scripts.length; i++) {
+        var t = scripts[i].textContent;
+        if (t.indexOf('\\"navbar\\":{') < 0) continue;
+        var a = t.indexOf('push([1,');
+        var b = t.lastIndexOf('])');
+        if (a < 0 || b < 0) continue;
+        src = JSON.parse(t.slice(a + 8, b));
+        break;
+      }
+      if (!src) return null;
+
+      var k = src.indexOf('"navbar":{');
+      if (k < 0) return null;
+      var s = k + 9, depth = 0, inStr = false, e = -1;
+      for (var j = s; j < src.length; j++) {
+        var c = src[j];
+        if (inStr) {
+          if (c === '\\') { j++; continue; }
+          if (c === '"') inStr = false;
+          continue;
+        }
+        if (c === '"') { inStr = true; continue; }
+        if (c === '{') depth++;
+        else if (c === '}') { depth--; if (depth === 0) { e = j; break; } }
+      }
+      if (e < 0) return null;
+
+      var links = JSON.parse(src.slice(s, e + 1)).links || [];
+      var out = [];
+      for (var n = 0; n < links.length; n++) {
+        if (links[n].type !== 'list') continue;
+        var hrefs = [];
+        var list = links[n].list || [];
+        for (var m = 0; m < list.length; m++) {
+          if (list[m].link) hrefs.push(list[m].link.replace(/\/+$/, ''));
+        }
+        out.push({ label: links[n].label, links: hrefs });
+      }
+      navLists = out;
+      return out;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  // Segment-aware: /work matches /work and /work/x, never /workshop.
+  function matches(path, href) {
+    return path === href || path.indexOf(href + '/') === 0;
+  }
+
+  function usable(href) {
+    if (!href || href === '/' || href.charAt(0) === '#') return false;
+    if (href.indexOf('//') === 0 || href.indexOf('://') !== -1) return false;
+    return true;
+  }
+
+  function mark(el) {
+    if (!el.classList.contains('active')) {
+      el.classList.add('active');
+      el.setAttribute('data-nova-section-active', '');
+    }
+  }
+
   function markSection() {
     navPending = false;
     var path = currentPath();
@@ -129,26 +213,48 @@
       lastPath = path;
     }
 
+    // Find the closest match: the longest link that matches the path.
+    var best = '', bestList = null;
+
     var items = document.querySelectorAll(
       '.super-navbar__item, .super-navigation-menu__item'
     );
-
     for (var i = 0; i < items.length; i++) {
-      var el = items[i];
-      var link = el.tagName === 'A' ? el : el.querySelector('a');
-      var href = (link || el).getAttribute('href');
-
-      // Skip the logo, anchors, and anything pointing off-site.
-      if (!href || href === '/' || href.charAt(0) === '#') continue;
-      if (href.indexOf('//') === 0 || href.indexOf('://') !== -1) continue;
-
+      var link = items[i].tagName === 'A' ? items[i] : items[i].querySelector('a');
+      var href = (link || items[i]).getAttribute('href');
+      if (!usable(href)) continue;
       href = href.replace(/\/+$/, '');
+      if (matches(path, href) && href.length > best.length) {
+        best = href;
+        bestList = null;
+      }
+    }
 
-      if (path === href || path.indexOf(href + '/') === 0) {
-        if (!el.classList.contains('active')) {
-          el.classList.add('active');
-          el.setAttribute('data-nova-section-active', '');
+    var lists = readNavLists() || [];
+    for (var l = 0; l < lists.length; l++) {
+      for (var h = 0; h < lists[l].links.length; h++) {
+        var lh = lists[l].links[h];
+        if (usable(lh) && matches(path, lh) && lh.length >= best.length) {
+          best = lh;
+          bestList = lists[l].label;
         }
+      }
+    }
+
+    if (!best) return;
+
+    // Mark every link to the winning page (desktop + mobile menu).
+    for (var x = 0; x < items.length; x++) {
+      var a2 = items[x].tagName === 'A' ? items[x] : items[x].querySelector('a');
+      var h2 = (a2 || items[x]).getAttribute('href');
+      if (h2 && h2.replace(/\/+$/, '') === best) mark(items[x]);
+    }
+
+    // And the dropdown header, if the winning page is in a dropdown.
+    if (bestList) {
+      var headers = document.querySelectorAll('.super-navbar__list');
+      for (var y = 0; y < headers.length; y++) {
+        if (headers[y].textContent.trim() === bestList) mark(headers[y]);
       }
     }
   }
