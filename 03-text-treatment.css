@@ -1,4 +1,4 @@
-/* 03-text-treatment.css — v5, 2026-12-12 — dropdown nav headers (Purpose) bold like the other nav links. Search for 'VERSION v5' to confirm. */
+/* 03-text-treatment.css — v6, 2026-12-12 — desktop dropdown headings (WHAT I DO, etc.) bold. Search for 'VERSION v6' to confirm. */
 /* ==========================================================================
    03-text-treatment.css — typography
    ========================================================================== */
@@ -210,6 +210,13 @@ h4.notion-heading * {
 .super-navbar__item-list .super-navbar__item,
 .super-navbar__item-list .super-navbar__list,
 .super-navbar__actions .super-navbar__cta {
+  font-weight: 700 !important;
+}
+
+/* VERSION v6 — 2026-12-12: the headings inside the desktop dropdown
+   (WHAT I DO, HOW I WORK, WHY I'M HERE). Stock inherits the thin
+   weight; the description line under each stays as is. */
+.super-navbar__list-item-heading {
   font-weight: 700 !important;
 }
 
