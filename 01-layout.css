@@ -1,4 +1,4 @@
-/* 01-layout.css — v15, 2026-12-13 — 681-900px: stacked columns lose Super's 46px left gutter; hero spacing starts at 900px, where heroes stack. Search for 'VERSION v15' to confirm. */
+/* 01-layout.css — v16, 2026-12-13 — hero rows told apart from icon-and-title sections (H1 after an icon is never a hero); includes v15. Search for 'VERSION v16' to confirm. */
 /* ==========================================================================
    01-layout.css — spacing, sizing & positioning only
    No color, no transparency, no blur — those live in 02-design.css.
@@ -807,6 +807,19 @@ main.super-content {
    /about hero image -> hero row stays 16px).
    Swept 11 pages at 375px: only the gaps listed above changed.
 
+   VERSION v16 — 2026-12-13: a row is NOT a hero if its H1 sits right
+   after an icon image in the same column. That's the icon-and-title
+   section shape (Customer Journeys: icon, "A. Sketching", copy | image).
+   When those titles became H1s they passed the v14 test, and every
+   section was treated as a hero: 8px under the copy on phones, 0px
+   from 769-900px.
+     MEASURED, Customer Journeys, copy -> image when stacked:
+                 375px   8 -> 48     700px  8 -> 48     800px  8 -> 48
+     (48 = the stacked card gap, same as the homepage cards.)
+   Heroes on / and /about unchanged (swept at 375 and 800px). The same
+   test is used where the stacked-column gap skips hero rows, further
+   down. :where() keeps both selectors at their old strength.
+
    SCOPE (before v14): :has(h1.notion-heading) matches only a column row that
    CONTAINS a top-level heading — true of the hero rows on the homepage
    and About, false for the Approach and Process rows, whose graphics
@@ -833,18 +846,18 @@ main.super-content {
 
   /* Collapse the three stacked sources of padding Super puts here:
      the column's own 12px, the image block's margin, and the row gap. */
-  :where(.notion-root > .notion-column-list):has(> .notion-column > h1.notion-heading) {
+  :where(.notion-root > .notion-column-list:not(:has(> .notion-column > .notion-image + .notion-heading__anchor + h1.notion-heading, > .notion-column > .notion-image + h1.notion-heading))):has(> .notion-column > h1.notion-heading) {
     margin-top: var(--nova-mobile-hero-space-above) !important;
     padding-top: 0 !important;
     row-gap: var(--nova-mobile-hero-space-below) !important;
   }
 
-  :where(.notion-root > .notion-column-list):has(> .notion-column > h1.notion-heading) .notion-column {
+  :where(.notion-root > .notion-column-list:not(:has(> .notion-column > .notion-image + .notion-heading__anchor + h1.notion-heading, > .notion-column > .notion-image + h1.notion-heading))):has(> .notion-column > h1.notion-heading) .notion-column {
     padding-top: 0 !important;
     padding-bottom: 0 !important;
   }
 
-  :where(.notion-root > .notion-column-list):has(> .notion-column > h1.notion-heading) .notion-image {
+  :where(.notion-root > .notion-column-list:not(:has(> .notion-column > .notion-image + .notion-heading__anchor + h1.notion-heading, > .notion-column > .notion-image + h1.notion-heading))):has(> .notion-column > h1.notion-heading) .notion-image {
     display: flex !important;
     justify-content: center !important;
     width: 100% !important;
@@ -862,18 +875,18 @@ main.super-content {
      the size you give an image in Notion is the size it renders. That
      also means no exclusions are needed for other images on the page
      — this rule can only ever remove a constraint, never impose one. */
-  :where(.notion-root > .notion-column-list):has(> .notion-column > h1.notion-heading) .notion-image img {
+  :where(.notion-root > .notion-column-list:not(:has(> .notion-column > .notion-image + .notion-heading__anchor + h1.notion-heading, > .notion-column > .notion-image + h1.notion-heading))):has(> .notion-column > h1.notion-heading) .notion-image img {
     max-height: none !important;
     height: auto !important;
   }
 
   /* The column shrinks with the image instead of holding open space. */
-  :where(.notion-root > .notion-column-list):has(> .notion-column > h1.notion-heading) .notion-column:has(.notion-image) {
+  :where(.notion-root > .notion-column-list:not(:has(> .notion-column > .notion-image + .notion-heading__anchor + h1.notion-heading, > .notion-column > .notion-image + h1.notion-heading))):has(> .notion-column > h1.notion-heading) .notion-column:has(.notion-image) {
     min-height: 0 !important;
   }
 
   /* No top margin on the headline on top of the row gap above it. */
-  :where(.notion-root > .notion-column-list):has(> .notion-column > h1.notion-heading) h1.notion-heading {
+  :where(.notion-root > .notion-column-list:not(:has(> .notion-column > .notion-image + .notion-heading__anchor + h1.notion-heading, > .notion-column > .notion-image + h1.notion-heading))):has(> .notion-column > h1.notion-heading) h1.notion-heading {
     margin-top: 0 !important;
   }
 }
@@ -1317,8 +1330,8 @@ main.super-content {
     --nova-mobile-box-column-gap: 16px;
   }
 
-  .notion-column-list:not(:has(> :where(.notion-column) > h1.notion-heading)):has(> .notion-column + .notion-column > :is(.notion-image, .notion-callout, .notion-collection):first-child),
-  .notion-column-list:not(:has(> :where(.notion-column) > h1.notion-heading)):has(> .notion-column:not(:last-child) > :is(.notion-image, .notion-callout, .notion-collection):last-child) {
+  .notion-column-list:not(:where(:has(> .notion-column > h1.notion-heading):not(:has(> .notion-column > .notion-image + .notion-heading__anchor + h1.notion-heading, > .notion-column > .notion-image + h1.notion-heading)))):has(> .notion-column + .notion-column > :is(.notion-image, .notion-callout, .notion-collection):first-child),
+  .notion-column-list:not(:where(:has(> .notion-column > h1.notion-heading):not(:has(> .notion-column > .notion-image + .notion-heading__anchor + h1.notion-heading, > .notion-column > .notion-image + h1.notion-heading)))):has(> .notion-column:not(:last-child) > :is(.notion-image, .notion-callout, .notion-collection):last-child) {
     row-gap: var(--nova-mobile-box-column-gap) !important;
   }
 }
