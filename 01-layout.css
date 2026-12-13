@@ -1,4 +1,4 @@
-/* 01-layout.css — v14, 2026-12-12 — phone hero rules no longer catch card rows with a nested H1 (homepage pillar cards). Search for 'VERSION v14' to confirm. */
+/* 01-layout.css — v15, 2026-12-13 — 681-900px: stacked columns lose Super's 46px left gutter; hero spacing starts at 900px, where heroes stack. Search for 'VERSION v15' to confirm. */
 /* ==========================================================================
    01-layout.css — spacing, sizing & positioning only
    No color, no transparency, no blur — those live in 02-design.css.
@@ -819,7 +819,13 @@ main.super-content {
      space-above  — gap between the navbar and the top of the avatar.
      space-below  — gap between the avatar and the headline.
    -------------------------------------------------------------------------- */
-@media all and (max-width: 768px) {
+/* VERSION v15 — 2026-12-13: breakpoint raised 768px -> 900px.
+   Hero rows stack at 900px (see "FORCE THE STACK EARLIER" below), so
+   between 769 and 900px they were stacked WITHOUT this spacing.
+     MEASURED at 800px:  /about hero image -> H1   28 -> 16px  (phone 16)
+                         H1 -> text under it        0 ->  8px  (phone 8)
+                         / hero empty line -> H1    0 ->  8px  (phone 8) */
+@media all and (max-width: 900px) {
   :root {
     --nova-mobile-hero-space-above: 0px;
     --nova-mobile-hero-space-below: .5rem;
@@ -1022,6 +1028,13 @@ main.super-content {
     flex-basis: 100% !important;
     max-width: 100% !important;
     width: 100% !important;
+    /* VERSION v15 — 2026-12-13: Super gives every column after the
+       first a 46px left gutter (margin-inline-start) and only removes
+       it at its own stacking point, 680px. Between 681 and 900px our
+       stacked columns kept it, so the 2nd/3rd column started 46px in
+       (Customer Journeys images, About values, homepage cards).
+       MEASURED at 800px: 46px -> 0, matching 600px. */
+    margin-inline-start: 0 !important;
   }
 
   /* Only the space BETWEEN stacked columns is tightened. The first
