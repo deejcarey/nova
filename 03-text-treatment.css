@@ -1,4 +1,4 @@
-/* 03-text-treatment.css — v6, 2026-12-12 — desktop dropdown headings (WHAT I DO, etc.) bold. Search for 'VERSION v6' to confirm. */
+/* 03-text-treatment.css — v7, 2026-12-18 — dividers (Notion + graphic): one 36px gap, letters to line, above and below. Search for 'VERSION v7' to confirm. */
 /* ==========================================================================
    03-text-treatment.css — typography
    ========================================================================== */
@@ -757,4 +757,102 @@ h3.notion-heading:has(strong) * {
     font-size: calc(10px * var(--nova-view-tab-scale)) !important;
     font-weight: var(--nova-view-tab-weight) !important;
   }
+}
+
+
+/* ===========================================================================
+   DIVIDERS — one gap above and below, whatever sits next to them
+   VERSION v7 — 2026-12-18
+
+   Applies to every Notion divider AND every graphic divider (an image whose
+   filename contains "div-", the same marker 01 and 02 already use).
+
+   THE RULE: --nova-divider-gap from the LETTERS above to the line, and the
+   same from the line to the LETTERS below. Not box to box: every block type
+   carries its own invisible space (padding, line spacing, a column row's
+   12px), which is why the gap changed with text size, weight and block type.
+
+   HOW: text touching a divider is trimmed to its letters with text-box
+   (top: cap height, bottom: baseline) and loses its padding on that side,
+   so the margin IS the visible gap. Images, galleries and other boxes need
+   no trim: their edge is what you see.
+
+   EMPTY LINES directly above or below a divider are hidden, so a stray
+   return in Notion can't add space on one side only.
+
+   MEASURED on the homepage at 1440px (letters -> line / line -> letters):
+                                        before        after
+     THE ART -> pink -> / Dream         ~38 / ~110    36 / 36
+     / Dream -> line -> / Build          36 /  35     36 / 36   (reference)
+     THE SOUL -> pink -> One system     ~38 / ~45     36 / 36
+     card text -> line -> icon           24 /  16     36 / 36
+     1A. Full-time -> line -> text       24 /  23     36 / 36
+
+   BROWSERS: text-box is Chrome 133+ and Safari 18.2+. Firefox ignores it and
+   shows a few px more around text; nothing breaks.
+   --------------------------------------------------------------------------- */
+:root {
+  --nova-divider-gap: 36px;   /* letters -> line, and line -> letters */
+}
+
+/* 1 — the divider owns the gap above it */
+:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) {
+  margin-top: var(--nova-divider-gap) !important;
+  margin-bottom: 0 !important;
+}
+
+/* 2 — empty lines touching a divider are hidden */
+:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > .notion-text:empty:has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"]),
+:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty {
+  display: none !important;
+}
+
+/* 3 — the block below sits one gap under the line. A heading's zero-height
+       anchor takes nothing; the heading after it takes the gap. */
+:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + :not(.notion-heading__anchor),
+:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-heading__anchor + * {
+  margin-top: var(--nova-divider-gap) !important;
+}
+
+:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-heading__anchor {
+  margin-top: 0 !important;
+}
+
+/* 4 — column row below a divider: no top padding on its columns, and the
+       first text in each column starts at the row's top edge */
+:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-column-list > .notion-column {
+  padding-top: 0 !important;
+}
+
+:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-column-list > .notion-column > :is(:is(.notion-text, .notion-heading, .notion-quote, .notion-list):first-child, .notion-heading__anchor:first-child + :is(.notion-text, .notion-heading, .notion-quote, .notion-list)) {
+  margin-top: 0 !important;
+}
+
+/* 5 — column row above a divider: no bottom padding on its columns */
+:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > .notion-column-list:has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]) > .notion-column {
+  padding-bottom: 0 !important;
+}
+
+/* 6 — trim text touching a divider to its letters */
+:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + :is(.notion-text, .notion-heading, .notion-quote, .notion-list),
+:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-heading__anchor + :is(.notion-text, .notion-heading, .notion-quote, .notion-list),
+:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-column-list > .notion-column > :is(:is(.notion-text, .notion-heading, .notion-quote, .notion-list):first-child, .notion-heading__anchor:first-child + :is(.notion-text, .notion-heading, .notion-quote, .notion-list)) {
+  padding-top: 0 !important;
+  text-box-trim: trim-start;
+  text-box-edge: cap alphabetic;
+}
+
+:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(.notion-text, .notion-heading, .notion-quote, .notion-list):has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]),
+:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > .notion-column-list:has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]) > .notion-column > :is(.notion-text, .notion-heading, .notion-quote, .notion-list):last-child {
+  padding-bottom: 0 !important;
+  text-box-trim: trim-end;
+  text-box-edge: cap alphabetic;
+}
+
+/* text that is BOTH under one divider and over the next trims both ends */
+:is(:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + :is(.notion-text, .notion-heading, .notion-quote, .notion-list),
+:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-heading__anchor + :is(.notion-text, .notion-heading, .notion-quote, .notion-list),
+:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-column-list > .notion-column > :is(:is(.notion-text, .notion-heading, .notion-quote, .notion-list):first-child, .notion-heading__anchor:first-child + :is(.notion-text, .notion-heading, .notion-quote, .notion-list))):is(:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(.notion-text, .notion-heading, .notion-quote, .notion-list):has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]),
+:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > .notion-column-list:has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]) > .notion-column > :is(.notion-text, .notion-heading, .notion-quote, .notion-list):last-child) {
+  text-box-trim: trim-both;
 }
