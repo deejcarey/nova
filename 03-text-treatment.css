@@ -1,4 +1,4 @@
-/* 03-text-treatment.css — v8, 2026-12-18 — dividers: bold H1s, one-line labels, captions and empty lines in columns now hold the 36px too. Search for 'VERSION v8' to confirm. */
+/* 03-text-treatment.css — v9, 2026-12-18 — dividers: stacked columns keep their spacing (phones); one divider section replaces v7 + v8. Search for 'VERSION v9' to confirm. */
 /* ==========================================================================
    03-text-treatment.css — typography
    ========================================================================== */
@@ -762,31 +762,37 @@ h3.notion-heading:has(strong) * {
 
 /* ===========================================================================
    DIVIDERS — one gap above and below, whatever sits next to them
-   VERSION v7 — 2026-12-18
+   VERSION v9 — 2026-12-18 (replaces the v7 and v8 divider sections)
 
    Applies to every Notion divider AND every graphic divider (an image whose
    filename contains "div-", the same marker 01 and 02 already use).
 
    THE RULE: --nova-divider-gap from the LETTERS above to the line, and the
-   same from the line to the LETTERS below. Not box to box: every block type
-   carries its own invisible space (padding, line spacing, a column row's
-   12px), which is why the gap changed with text size, weight and block type.
+   same from the line to the LETTERS below, at every width. Text touching a
+   divider is trimmed to its letters (text-box: cap height on top, baseline
+   underneath) and loses its padding and Notion's 32px minimum height on
+   that side, so the margin IS the visible gap. Images and other boxes need
+   no trim. Empty lines touching a divider are hidden.
 
-   HOW: text touching a divider is trimmed to its letters with text-box
-   (top: cap height, bottom: baseline) and loses its padding on that side,
-   so the margin IS the visible gap. Images, galleries and other boxes need
-   no trim: their edge is what you see.
+   BOLD H1s: Horizon sizes the <strong>, not the heading, and the trim reads
+   the heading's size. A bold H1 touching a divider takes the bold size and
+   line spacing itself (same values, nothing changes size on screen).
 
-   EMPTY LINES directly above or below a divider are hidden, so a stray
-   return in Notion can't add space on one side only.
+   COLUMN ROWS (fixed in v9): side by side, every column touches the
+   divider. STACKED, only the TOP column touches the divider above and only
+   the BOTTOM column touches the divider below; the seams between stacked
+   columns keep their normal spacing. v7/v8 trimmed every column at every
+   width, which crushed stacked columns together on phones ("/ Dream" sat
+   on top of "Read the room").
+   Columns stack at 680px and below (Super, every row) and at 900px and
+   below for rows with a heading (01-layout.css). The column rules below
+   follow both.
 
-   MEASURED on the homepage at 1440px (letters -> line / line -> letters):
-                                        before        after
-     THE ART -> pink -> / Dream         ~38 / ~110    36 / 36
-     / Dream -> line -> / Build          36 /  35     36 / 36   (reference)
-     THE SOUL -> pink -> One system     ~38 / ~45     36 / 36
-     card text -> line -> icon           24 /  16     36 / 36
-     1A. Full-time -> line -> text       24 /  23     36 / 36
+   MEASURED (letters -> line / line -> letters), 7 pages (/, /about, the
+   three Purpose pages, two case studies), at 375 / 600 / 680 / 681 / 800 /
+   900 / 901 / 1100 / 1440px: every divider 36 / 36 (boxes measured to
+   their edge; the case-study back button to its circle). Stacked columns
+   that v8 crushed together (up to 5 per page on phones): none.
 
    BROWSERS: text-box is Chrome 133+ and Safari 18.2+. Firefox ignores it and
    shows a few px more around text; nothing breaks.
@@ -798,6 +804,12 @@ h3.notion-heading:has(strong) * {
 /* 1 — the divider owns the gap above it */
 :is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) {
   margin-top: var(--nova-divider-gap) !important;
+  margin-bottom: 0 !important;
+}
+
+/* 1b — nothing above a divider adds a bottom margin of its own (callouts
+        carry 13px, which stacked on the gap: QUICK STATS -> line was 49px) */
+:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > *:has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]) {
   margin-bottom: 0 !important;
 }
 
@@ -818,88 +830,179 @@ h3.notion-heading:has(strong) * {
   margin-top: 0 !important;
 }
 
-/* 4 — column row below a divider: no top padding on its columns, and the
-       first text in each column starts at the row's top edge */
-:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-column-list > .notion-column {
-  padding-top: 0 !important;
-}
-
-:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-column-list > .notion-column > :is(:is(.notion-text, .notion-heading, .notion-quote, .notion-list):first-child, .notion-heading__anchor:first-child + :is(.notion-text, .notion-heading, .notion-quote, .notion-list)) {
-  margin-top: 0 !important;
-}
-
-/* 5 — column row above a divider: no bottom padding on its columns */
-:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > .notion-column-list:has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]) > .notion-column {
-  padding-bottom: 0 !important;
-}
-
-/* 6 — trim text touching a divider to its letters */
+/* 4 — text directly above / below a divider (not in columns) */
 :is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + :is(.notion-text, .notion-heading, .notion-quote, .notion-list),
-:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-heading__anchor + :is(.notion-text, .notion-heading, .notion-quote, .notion-list),
-:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-column-list > .notion-column > :is(:is(.notion-text, .notion-heading, .notion-quote, .notion-list):first-child, .notion-heading__anchor:first-child + :is(.notion-text, .notion-heading, .notion-quote, .notion-list)) {
+:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-heading__anchor + :is(.notion-text, .notion-heading, .notion-quote, .notion-list) {
   padding-top: 0 !important;
+  min-height: 0 !important;
   text-box-trim: trim-start;
   text-box-edge: cap alphabetic;
 }
 
-:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(.notion-text, .notion-heading, .notion-quote, .notion-list):has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]),
-:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > .notion-column-list:has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]) > .notion-column > :is(.notion-text, .notion-heading, .notion-quote, .notion-list):last-child {
+:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(.notion-text, .notion-heading, .notion-quote, .notion-list):has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]) {
   padding-bottom: 0 !important;
+  min-height: 0 !important;
   text-box-trim: trim-end;
   text-box-edge: cap alphabetic;
 }
 
-/* text that is BOTH under one divider and over the next trims both ends */
 :is(:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + :is(.notion-text, .notion-heading, .notion-quote, .notion-list),
-:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-heading__anchor + :is(.notion-text, .notion-heading, .notion-quote, .notion-list),
-:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-column-list > .notion-column > :is(:is(.notion-text, .notion-heading, .notion-quote, .notion-list):first-child, .notion-heading__anchor:first-child + :is(.notion-text, .notion-heading, .notion-quote, .notion-list))):is(:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(.notion-text, .notion-heading, .notion-quote, .notion-list):has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]),
-:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > .notion-column-list:has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]) > .notion-column > :is(.notion-text, .notion-heading, .notion-quote, .notion-list):last-child) {
+:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-heading__anchor + :is(.notion-text, .notion-heading, .notion-quote, .notion-list)):is(:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(.notion-text, .notion-heading, .notion-quote, .notion-list):has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"])) {
   text-box-trim: trim-both;
 }
 
-/* 7 — VERSION v8: nothing may pad a trimmed block back out.
-       Notion gives every text block a 32px minimum height, so a one-line
-       label ("ABOUT ME") kept ~12px of empty space under its letters even
-       after trimming. MEASURED, /about: ABOUT ME -> line  48 -> 36px. */
-:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + :is(.notion-text, .notion-heading, .notion-quote, .notion-list),
-:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-heading__anchor + :is(.notion-text, .notion-heading, .notion-quote, .notion-list),
-:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-column-list > .notion-column > :is(:is(.notion-text, .notion-heading, .notion-quote, .notion-list):first-child, .notion-heading__anchor:first-child + :is(.notion-text, .notion-heading, .notion-quote, .notion-list)),
-:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(.notion-text, .notion-heading, .notion-quote, .notion-list):has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]),
-:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > .notion-column-list:has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]) > .notion-column > :is(.notion-text, .notion-heading, .notion-quote, .notion-list):last-child {
-  min-height: 0 !important;
-}
-
-/* 8 — VERSION v8: BOLD H1s. Horizon sizes the <strong> inside a bold H1
-       (80px at 1440) while the heading itself stays 30px, and text-box
-       trims by the HEADING's size — so it cut far too much and the big
-       letters rode up into the line. When a bold H1 touches a divider, the
-       heading takes the bold size and line spacing itself, so the trim
-       lands on the big letters. Same values the bold text already uses
-       (--nova-h1-bold-size mirrors 00 section 15; line spacing from the
-       top of this file), so nothing changes size on screen.
-       MEASURED, /about: line -> "Greetings, programs."  overlapping -> 36px. */
 :is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + h1.notion-heading:has(strong),
 :is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-heading__anchor + h1.notion-heading:has(strong),
-:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-column-list > .notion-column > :is(h1.notion-heading:has(strong):first-child, .notion-heading__anchor:first-child + h1.notion-heading:has(strong)),
-:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > h1.notion-heading:has(strong):has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]),
-:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > .notion-column-list:has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]) > .notion-column > h1.notion-heading:has(strong):last-child {
+:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > h1.notion-heading:has(strong):has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]) {
   font-size: var(--nova-h1-bold-size) !important;
   line-height: var(--nova-h1-bold-line-height) !important;
 }
 
-/* 9 — VERSION v8: column rows next to a divider. An empty line at the
-       bottom of a column above a divider (or the top of a column below
-       one) is hidden, and an image caption that ends right above a divider
-       is trimmed to its letters like any other text.
-       MEASURED, Customer Journeys "A. Sketching" row -> line: 52 -> 36px. */
-:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > .notion-column-list:has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]) > .notion-column > .notion-text:empty:last-child,
-:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-column-list > .notion-column > .notion-text:empty:first-child {
-  display: none !important;
-}
-
-:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > .notion-image:has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]) .notion-caption,
-:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > .notion-column-list:has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]) > .notion-column > :is(.notion-image:last-child, .notion-image:has(+ .notion-text:empty:last-child)) .notion-caption {
+/* 5 — image caption directly above a divider */
+:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > .notion-image:has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]) .notion-caption {
   padding-bottom: 0 !important;
   text-box-trim: trim-end;
   text-box-edge: cap alphabetic;
+}
+
+/* 6 — COLUMN ROWS, every width: the first column touches the divider above,
+       the last column touches the divider below. True stacked or not. */
+:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-column-list > .notion-column:first-child {
+  padding-top: 0 !important;
+}
+
+:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-column-list > .notion-column:first-child > :is(:is(.notion-text, .notion-heading, .notion-quote, .notion-list):first-child, .notion-heading__anchor:first-child + :is(.notion-text, .notion-heading, .notion-quote, .notion-list)) {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  min-height: 0 !important;
+  text-box-trim: trim-start;
+  text-box-edge: cap alphabetic;
+}
+
+:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > .notion-column-list:has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]) > .notion-column:last-child {
+  padding-bottom: 0 !important;
+}
+
+:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > .notion-column-list:has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]) > .notion-column:last-child > :is(.notion-text, .notion-heading, .notion-quote, .notion-list):last-child {
+  padding-bottom: 0 !important;
+  min-height: 0 !important;
+  text-box-trim: trim-end;
+  text-box-edge: cap alphabetic;
+}
+
+:is(:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-column-list > .notion-column:first-child > :is(:is(.notion-text, .notion-heading, .notion-quote, .notion-list):first-child, .notion-heading__anchor:first-child + :is(.notion-text, .notion-heading, .notion-quote, .notion-list))):is(:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > .notion-column-list:has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]) > .notion-column:last-child > :is(.notion-text, .notion-heading, .notion-quote, .notion-list):last-child) {
+  text-box-trim: trim-both;
+}
+
+:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-column-list > .notion-column:first-child > :is(h1.notion-heading:has(strong):first-child, .notion-heading__anchor:first-child + h1.notion-heading:has(strong)),
+:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > .notion-column-list:has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]) > .notion-column:last-child > h1.notion-heading:has(strong):last-child {
+  font-size: var(--nova-h1-bold-size) !important;
+  line-height: var(--nova-h1-bold-line-height) !important;
+}
+
+:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-column-list > .notion-column:first-child > .notion-text:empty:first-child,
+:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > .notion-column-list:has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]) > .notion-column:last-child > .notion-text:empty:last-child {
+  display: none !important;
+}
+
+:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > .notion-column-list:has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]) > .notion-column:last-child > :is(.notion-image:last-child, .notion-image:has(+ .notion-text:empty:last-child)) .notion-caption {
+  padding-bottom: 0 !important;
+  text-box-trim: trim-end;
+  text-box-edge: cap alphabetic;
+}
+
+/* 7 — COLUMN ROWS side by side: every column touches the dividers.
+       901px and up: all rows sit side by side. */
+@media (min-width: 901px) {
+  :is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-column-list > .notion-column {
+    padding-top: 0 !important;
+  }
+
+  :is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-column-list > .notion-column > :is(:is(.notion-text, .notion-heading, .notion-quote, .notion-list):first-child, .notion-heading__anchor:first-child + :is(.notion-text, .notion-heading, .notion-quote, .notion-list)) {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    min-height: 0 !important;
+    text-box-trim: trim-start;
+    text-box-edge: cap alphabetic;
+  }
+
+  :is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > .notion-column-list:has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]) > .notion-column {
+    padding-bottom: 0 !important;
+  }
+
+  :is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > .notion-column-list:has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]) > .notion-column > :is(.notion-text, .notion-heading, .notion-quote, .notion-list):last-child {
+    padding-bottom: 0 !important;
+    min-height: 0 !important;
+    text-box-trim: trim-end;
+    text-box-edge: cap alphabetic;
+  }
+
+  :is(:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-column-list > .notion-column > :is(:is(.notion-text, .notion-heading, .notion-quote, .notion-list):first-child, .notion-heading__anchor:first-child + :is(.notion-text, .notion-heading, .notion-quote, .notion-list))):is(:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > .notion-column-list:has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]) > .notion-column > :is(.notion-text, .notion-heading, .notion-quote, .notion-list):last-child) {
+    text-box-trim: trim-both;
+  }
+
+  :is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-column-list > .notion-column > :is(h1.notion-heading:has(strong):first-child, .notion-heading__anchor:first-child + h1.notion-heading:has(strong)),
+  :is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > .notion-column-list:has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]) > .notion-column > h1.notion-heading:has(strong):last-child {
+    font-size: var(--nova-h1-bold-size) !important;
+    line-height: var(--nova-h1-bold-line-height) !important;
+  }
+
+  :is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-column-list > .notion-column > .notion-text:empty:first-child,
+  :is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > .notion-column-list:has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]) > .notion-column > .notion-text:empty:last-child {
+    display: none !important;
+  }
+
+  :is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > .notion-column-list:has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]) > .notion-column > :is(.notion-image:last-child, .notion-image:has(+ .notion-text:empty:last-child)) .notion-caption {
+    padding-bottom: 0 !important;
+    text-box-trim: trim-end;
+    text-box-edge: cap alphabetic;
+  }
+}
+
+/* 681-900px: rows WITHOUT a heading are still side by side (rows with a
+   heading are stacked there by 01-layout.css, so rule 6 covers them). */
+@media (min-width: 681px) and (max-width: 900px) {
+  :is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-column-list:not(:has(h1, h2, h3, h4)) > .notion-column {
+    padding-top: 0 !important;
+  }
+
+  :is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-column-list:not(:has(h1, h2, h3, h4)) > .notion-column > :is(:is(.notion-text, .notion-heading, .notion-quote, .notion-list):first-child, .notion-heading__anchor:first-child + :is(.notion-text, .notion-heading, .notion-quote, .notion-list)) {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    min-height: 0 !important;
+    text-box-trim: trim-start;
+    text-box-edge: cap alphabetic;
+  }
+
+  :is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > .notion-column-list:not(:has(h1, h2, h3, h4)):has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]) > .notion-column {
+    padding-bottom: 0 !important;
+  }
+
+  :is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > .notion-column-list:not(:has(h1, h2, h3, h4)):has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]) > .notion-column > :is(.notion-text, .notion-heading, .notion-quote, .notion-list):last-child {
+    padding-bottom: 0 !important;
+    min-height: 0 !important;
+    text-box-trim: trim-end;
+    text-box-edge: cap alphabetic;
+  }
+
+  :is(:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-column-list:not(:has(h1, h2, h3, h4)) > .notion-column > :is(:is(.notion-text, .notion-heading, .notion-quote, .notion-list):first-child, .notion-heading__anchor:first-child + :is(.notion-text, .notion-heading, .notion-quote, .notion-list))):is(:is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > .notion-column-list:not(:has(h1, h2, h3, h4)):has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]) > .notion-column > :is(.notion-text, .notion-heading, .notion-quote, .notion-list):last-child) {
+    text-box-trim: trim-both;
+  }
+
+  :is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-column-list:not(:has(h1, h2, h3, h4)) > .notion-column > :is(h1.notion-heading:has(strong):first-child, .notion-heading__anchor:first-child + h1.notion-heading:has(strong)),
+  :is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > .notion-column-list:not(:has(h1, h2, h3, h4)):has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]) > .notion-column > h1.notion-heading:has(strong):last-child {
+    font-size: var(--nova-h1-bold-size) !important;
+    line-height: var(--nova-h1-bold-line-height) !important;
+  }
+
+  :is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(:is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])), :is(.notion-divider, .notion-image:has(img[src*="div-"], img[src*="DIV-"])) + .notion-text:empty) + .notion-column-list:not(:has(h1, h2, h3, h4)) > .notion-column > .notion-text:empty:first-child,
+  :is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > .notion-column-list:not(:has(h1, h2, h3, h4)):has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]) > .notion-column > .notion-text:empty:last-child {
+    display: none !important;
+  }
+
+  :is(.notion-root.notion-root, .notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > .notion-column-list:not(:has(h1, h2, h3, h4)):has(+ .notion-divider, + .notion-image img[src*="div-"], + .notion-image img[src*="DIV-"], + .notion-text:empty + .notion-divider, + .notion-text:empty + .notion-image img[src*="div-"], + .notion-text:empty + .notion-image img[src*="DIV-"]) > .notion-column > :is(.notion-image:last-child, .notion-image:has(+ .notion-text:empty:last-child)) .notion-caption {
+    padding-bottom: 0 !important;
+    text-box-trim: trim-end;
+    text-box-edge: cap alphabetic;
+  }
 }
