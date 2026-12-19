@@ -1,4 +1,4 @@
-/* 03-text-treatment.css — v9, 2026-12-18 — dividers: stacked columns keep their spacing (phones); one divider section replaces v7 + v8. Search for 'VERSION v9' to confirm. */
+/* 03-text-treatment.css — v10, 2026-12-19 — box edges: inside cards and columns, the space under a callout box matches the space under a divider (36px). Search for 'VERSION v10' to confirm. */
 /* ==========================================================================
    03-text-treatment.css — typography
    ========================================================================== */
@@ -1005,4 +1005,46 @@ h3.notion-heading:has(strong) * {
     text-box-trim: trim-end;
     text-box-edge: cap alphabetic;
   }
+}
+
+/* ===========================================================================
+   BOX EDGES — VERSION v10 — 2026-12-19
+   Inside a column, card or toggle, the bottom edge of a callout box works
+   like a divider line for whatever comes next: --nova-divider-gap from the
+   box edge to the next block (to the LETTERS, if it's text), and an empty
+   line in between is hidden. Box -> box stacks (1A / 1B / 1C...) keep their
+   own spacing. Page-level boxes are untouched: their empty lines are
+   section spacing.
+   MEASURED, homepage pillar cards, pink box -> icon:
+     1440px  61 -> 36     375px  61 -> 36     (divider -> icon: 36)
+   --------------------------------------------------------------------------- */
+:is(.notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > .notion-callout:has(+ :not(.notion-callout):not(.notion-text:empty), + .notion-text:empty + :not(.notion-callout)) {
+  margin-bottom: 0 !important;
+}
+
+:is(.notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > .notion-callout + .notion-text:empty:has(+ :not(.notion-callout)) {
+  display: none !important;
+}
+
+:is(.notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(.notion-callout, .notion-callout + .notion-text:empty:has(+ :not(.notion-callout))) + :not(.notion-callout):not(.notion-heading__anchor):not(.notion-text:empty),
+:is(.notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(.notion-callout, .notion-callout + .notion-text:empty:has(+ :not(.notion-callout))) + .notion-heading__anchor + :not(.notion-callout) {
+  margin-top: var(--nova-divider-gap) !important;
+}
+
+:is(.notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(.notion-callout, .notion-callout + .notion-text:empty:has(+ :not(.notion-callout))) + .notion-heading__anchor {
+  margin-top: 0 !important;
+}
+
+:is(.notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(.notion-callout, .notion-callout + .notion-text:empty:has(+ :not(.notion-callout))) + :is(.notion-text, .notion-heading, .notion-quote, .notion-list),
+:is(.notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(.notion-callout, .notion-callout + .notion-text:empty:has(+ :not(.notion-callout))) + .notion-heading__anchor + :is(.notion-text, .notion-heading, .notion-quote, .notion-list) {
+  padding-top: 0 !important;
+  min-height: 0 !important;
+  text-box-trim: trim-start;
+  text-box-edge: cap alphabetic;
+}
+
+:is(.notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(.notion-callout, .notion-callout + .notion-text:empty:has(+ :not(.notion-callout))) + h1.notion-heading:has(strong),
+:is(.notion-column.notion-column, .notion-callout__content.notion-callout__content, .notion-toggle__content.notion-toggle__content) > :is(.notion-callout, .notion-callout + .notion-text:empty:has(+ :not(.notion-callout))) + .notion-heading__anchor + h1.notion-heading:has(strong) {
+  font-size: var(--nova-h1-bold-size) !important;
+  line-height: var(--nova-h1-bold-line-height) !important;
 }
